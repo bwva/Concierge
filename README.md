@@ -285,7 +285,7 @@ perldoc Concierge::Users   # user records, field schema, backends
 
 ## Status
 
-Under active development (v0.14.1). API may change before 1.0.
+Under active development (v0.14.2). API may change before 1.0.
 
 ## Author
 

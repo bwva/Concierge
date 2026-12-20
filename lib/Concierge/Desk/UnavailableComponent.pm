@@ -1,7 +1,7 @@
-package Concierge::Desk::UnavailableComponent v0.14.1;
+package Concierge::Desk::UnavailableComponent v0.14.2;
 use v5.36;
 
-our $VERSION = 'v0.14.1';
+our $VERSION = 'v0.14.2';
 
 # ABSTRACT: Stand-in substituted for a failed optional Concierge desk component
 
@@ -49,7 +49,7 @@ Concierge::Desk::UnavailableComponent - Stand-in substituted for a failed option
 
 =head1 VERSION
 
-v0.14.1
+v0.14.2
 
 =head1 SYNOPSIS
 

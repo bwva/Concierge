@@ -1,5 +1,20 @@
 Revision history for Concierge
 
+v0.14.2  2026-12-20
+    - Fixed a GitHub Actions CI failure (t/02-open-desk.t) introduced in
+      v0.14.1: the new open_desk() schema-init-failure test used
+      chmod 0444 to force a SQLite write to fail, but CI's containers
+      (perldocker/perl-tester, via the project's "CI Makefile" workflow)
+      execute as root, which bypasses Unix permission enforcement
+      entirely -- chmod still sets the bits correctly, but root's writes
+      succeed regardless, so the test's premise silently failed across
+      all three Perl versions in the matrix (5.36, 5.42, latest).
+      Replaced the permission-based trick with a temporary override of
+      DBD::SQLite::db::do (the package that actually implements do() for
+      SQLite handles, not the generic DBI::db) to fail one specific SQL
+      statement, which works identically regardless of process
+      privilege. Confirmed green across all three CI jobs after the fix.
+
 v0.14.1  2026-12-19
     - Fixed a Windows test failure (t/01-build-desk.t): the concierge.db
       permission-bits assertion added in v0.14.0 compared stat() against
