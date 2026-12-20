@@ -1,7 +1,7 @@
-package Concierge::Desk::User v0.14.0;
+package Concierge::Desk::User v0.14.1;
 use v5.36;
 
-our $VERSION = 'v0.14.0';
+our $VERSION = 'v0.14.1';
 
 # ABSTRACT: User object enabled by Concierge
 
@@ -261,7 +261,7 @@ Concierge::Desk::User - User object enabled by Concierge
 
 =head1 VERSION
 
-v0.14.0
+v0.14.1
 
 =head1 SYNOPSIS
 

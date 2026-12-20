@@ -4,6 +4,7 @@ use lib 'lib';
 use Test2::V0;
 use File::Temp qw(tempdir);
 use JSON::PP qw(decode_json encode_json);
+use DBI;
 
 use Concierge::Desk::Setup;
 use Concierge;
@@ -123,6 +124,47 @@ subtest 'open_desk dies for a pre-v0.14 desk (user_keys.json, no concierge.db)' 
         'error names the new SQLite store';
     like $error, qr/user_keys\.json.*no longer read/is,
         'error explains the old file is no longer read';
+};
+
+subtest 'open_desk fails when the concierge store cannot be opened' => sub {
+    use File::Spec;
+    my $broken_dir = tempdir(CLEANUP => 1);
+    Concierge::Desk::Setup::build_quick_desk($broken_dir);
+
+    # Replace the valid concierge.db file with a directory of the same
+    # name -- DBI->connect's attempt to open it as a SQLite file then
+    # fails immediately, rather than succeeding and failing later.
+    my $db_file = File::Spec->catfile($broken_dir, $Concierge::CONCIERGE_DB_FILENAME);
+    unlink $db_file;
+    mkdir $db_file or die "Cannot create directory at '$db_file': $!";
+
+    my $result = Concierge->open_desk($broken_dir);
+    ok !$result->{success}, 'open_desk fails instead of dying';
+    like $result->{message}, qr/Cannot open concierge store/, 'message names the failure';
+};
+
+subtest 'open_desk fails when the concierge store schema cannot be initialized' => sub {
+    use File::Spec;
+    my $readonly_dir = tempdir(CLEANUP => 1);
+    Concierge::Desk::Setup::build_quick_desk($readonly_dir);
+
+    # A read-only concierge.db with its full schema already in place
+    # still opens and re-initializes fine -- CREATE TABLE IF NOT EXISTS
+    # on an already-existing table needs no write. To force the
+    # schema-init step itself to need (and fail) a write, drop one table
+    # first so open_desk()'s own CREATE TABLE IF NOT EXISTS has to
+    # actually create it.
+    my $db_file = File::Spec->catfile($readonly_dir, $Concierge::CONCIERGE_DB_FILENAME);
+    my $dbh = DBI->connect("dbi:SQLite:dbname=$db_file", "", "", { RaiseError => 1 });
+    $dbh->do('DROP TABLE administrators');
+    $dbh->disconnect;
+    chmod 0444, $db_file;
+
+    my $result = Concierge->open_desk($readonly_dir);
+    ok !$result->{success}, 'open_desk fails instead of dying';
+    like $result->{message}, qr/Cannot initialize concierge store schema/, 'message names the failure';
+
+    chmod 0600, $db_file;  # so tempdir cleanup can remove it
 };
 
 subtest 'open_desk runs cleanup_sessions' => sub {
