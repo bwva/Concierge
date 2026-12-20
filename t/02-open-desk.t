@@ -144,27 +144,32 @@ subtest 'open_desk fails when the concierge store cannot be opened' => sub {
 };
 
 subtest 'open_desk fails when the concierge store schema cannot be initialized' => sub {
-    use File::Spec;
-    my $readonly_dir = tempdir(CLEANUP => 1);
-    Concierge::Desk::Setup::build_quick_desk($readonly_dir);
+    my $test_dir = tempdir(CLEANUP => 1);
+    Concierge::Desk::Setup::build_quick_desk($test_dir);
 
-    # A read-only concierge.db with its full schema already in place
-    # still opens and re-initializes fine -- CREATE TABLE IF NOT EXISTS
-    # on an already-existing table needs no write. To force the
-    # schema-init step itself to need (and fail) a write, drop one table
-    # first so open_desk()'s own CREATE TABLE IF NOT EXISTS has to
-    # actually create it.
-    my $db_file = File::Spec->catfile($readonly_dir, $Concierge::CONCIERGE_DB_FILENAME);
-    my $dbh = DBI->connect("dbi:SQLite:dbname=$db_file", "", "", { RaiseError => 1 });
-    $dbh->do('DROP TABLE administrators');
-    $dbh->disconnect;
-    chmod 0444, $db_file;
+    # A chmod-0444 file was tried first to force this write to fail, but
+    # that's environment-sensitive: CI runners commonly execute as root,
+    # which bypasses Unix permission enforcement entirely (chmod still
+    # sets the bits correctly, but root's writes succeed regardless), so
+    # the schema-init step silently succeeded instead of failing under
+    # CI. Overriding DBD::SQLite::db::do -- the package that actually
+    # implements do() for SQLite handles, not the generic DBI::db -- to
+    # fail one specific statement works everywhere, root or not.
+    no warnings 'redefine';
+    my $real_do = \&DBD::SQLite::db::do;
+    local *DBD::SQLite::db::do = sub {
+        my ($dbh, $sql, @rest) = @_;
+        if ($sql =~ /CREATE TABLE IF NOT EXISTS administrators/) {
+            $dbh->set_err(1, 'simulated schema init failure');
+            return 0;
+        }
+        return $real_do->($dbh, $sql, @rest);
+    };
 
-    my $result = Concierge->open_desk($readonly_dir);
+    my $result = Concierge->open_desk($test_dir);
     ok !$result->{success}, 'open_desk fails instead of dying';
     like $result->{message}, qr/Cannot initialize concierge store schema/, 'message names the failure';
-
-    chmod 0600, $db_file;  # so tempdir cleanup can remove it
+    like $result->{message}, qr/simulated schema init failure/, 'message includes the underlying DBI error';
 };
 
 subtest 'open_desk runs cleanup_sessions' => sub {
