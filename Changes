@@ -1,5 +1,22 @@
 Revision history for Concierge
 
+v0.15.2  2026-12-20
+    - Concierge.pm POD: distinguished two classes of added component in
+      the "Additional Components" section -- (1) any class satisfying
+      the plain Concierge::Desk::Component contract, published or not,
+      from any namespace, sufficient on its own today; and (2) a more
+      demanding, aspirational C<Concierge::x>-namespaced tier held to
+      the same conventions/scrutiny/integration depth as Auth/Sessions/
+      Users, not yet designed. Reworded the "Future Components" intro to
+      own this explicitly (reaching identity-core-level integration
+      turned out harder than expected; nothing attempted so far has been
+      worth publishing) rather than just stating nothing exists yet.
+      No behavior change.
+    - Version bump only (lockstep with the above):
+      Concierge::Desk::Component, Concierge::Desk::DeferredComponent,
+      Concierge::Desk::Setup, Concierge::Desk::UnavailableComponent,
+      Concierge::Desk::User.
+
 v0.15.1  2026-12-20
     - Removed all references to Concierge::Organizations (README.md,
       Concierge.pm, Concierge::Desk::UnavailableComponent.pm,

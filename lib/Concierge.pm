@@ -1,7 +1,7 @@
-package Concierge v0.15.1;
+package Concierge v0.15.2;
 use v5.36;
 
-our $VERSION = 'v0.15.1';
+our $VERSION = 'v0.15.2';
 
 # ABSTRACT: Extensible service layer that manages the relationship between an application and its users
 
@@ -1244,7 +1244,7 @@ between an application and its users.
 
 =head1 VERSION
 
-v0.15.1
+v0.15.2
 
 =head1 SYNOPSIS
 
@@ -2059,6 +2059,20 @@ core, a desk can declare additional components -- Organizations, Assets,
 Guides, Catalog, etc. -- via a C<components> block passed to
 C<< Concierge::Desk::Setup::build_desk() >>:
 
+Any class satisfying this contract qualifies, regardless of where it
+comes from -- a module already published on CPAN under its own name,
+something built in-house for one application and never published
+anywhere, or anything in between. That's the whole mechanism, and it's
+sufficient today.
+
+A second, more demanding tier is worth distinguishing from this one: a
+C<Concierge::x>-namespaced component, held to the same conventions,
+scrutiny, and (eventually) depth of integration as L<Concierge::Auth>,
+L<Concierge::Sessions>, and L<Concierge::Users> -- see
+L</Future Components> below. That tier is aspirational, not yet
+specified, and nothing above requires it; an added component needs only
+the plain contract, not C<Concierge::> namespacing, to work.
+
     my $result = Concierge::Desk::Setup::build_desk({
         base_dir => './desk',
         auth     => { backend => 'pwd' },
@@ -2336,10 +2350,14 @@ users' requests are in flight.
 
 =head2 Future Components
 
-No component has yet been published using this mechanism. The following
-illustrate the kinds of components the C<Concierge::> namespace is
-suited for. These are not roadmap commitments -- they are examples of
-what the component pattern enables:
+No component has been published at the C<Concierge::x> tier described in
+L</Additional Components> -- reaching the same depth of integration as
+the identity-core components turned out to be a harder design problem
+than it first appears, and nothing attempted so far has been worth
+publishing. The following illustrate the kinds of components the
+C<Concierge::> namespace is suited for, once that tier is designed.
+These are not roadmap commitments -- they are examples of what the
+pattern enables:
 
 =over 4
 
