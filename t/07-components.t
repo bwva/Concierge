@@ -13,8 +13,7 @@ use Concierge::Desk::UnavailableComponent;
 # ==============================================================================
 # Fake components satisfying the duck-typed Concierge::Desk::Component
 # contract, used to exercise the generic components-loading mechanism in
-# isolation, without depending on a real installed component such as
-# Concierge::Organizations.
+# isolation, without depending on any real installed component.
 # ==============================================================================
 
 package Fake::Good::Component {

@@ -1,7 +1,7 @@
-package Concierge::Desk::Component v0.15.0;
+package Concierge::Desk::Component v0.15.1;
 use v5.36;
 
-our $VERSION = 'v0.15.0';
+our $VERSION = 'v0.15.1';
 
 # ABSTRACT: Contract documentation for additional Concierge desk components
 
@@ -56,7 +56,7 @@ Concierge::Desk::Component - Contract documentation for additional Concierge des
 
 =head1 VERSION
 
-v0.15.0
+v0.15.1
 
 =head1 DESCRIPTION
 
@@ -229,7 +229,7 @@ returns the expected failure hashref. The correct pattern is to call the
 method directly and check C<< $result->{success} >> -- never probe with
 C<can>/C<isa> first:
 
-    my $result = $concierge->organizations->add_record($id, \%data);
+    my $result = $concierge->some_component->add_record($id, \%data);
     unless ($result->{success}) {
         # handle $result->{message} -- this branch also
         # correctly handles an UnavailableComponent substitution

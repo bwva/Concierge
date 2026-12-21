@@ -1,5 +1,23 @@
 Revision history for Concierge
 
+v0.15.1  2026-12-20
+    - Removed all references to Concierge::Organizations (README.md,
+      Concierge.pm, Concierge::Desk::UnavailableComponent.pm,
+      Concierge::Desk::Component.pm). That distribution has been
+      withdrawn -- it depended on Concierge::Desk::RecordsStore, removed
+      from this distribution in v0.10.0, and is not being replaced by
+      another concrete example component at this time. "Organizations"
+      remains, alongside Assets/Guides/Catalog/Calendar, as one of the
+      illustrative *kinds* of subject matter an added component might
+      cover -- no claim of an actual published component is made
+      anywhere in the docs now. Every code example showing a
+      components.$name block now uses an explicit, unmistakably
+      illustrative placeholder (Some::Component / some_component)
+      instead of a concrete class name. No behavior change.
+    - Version bump only (lockstep with the above):
+      Concierge::Desk::Setup, Concierge::Desk::DeferredComponent,
+      Concierge::Desk::User.
+
 v0.15.0  2026-12-20
     - Reworded the "added component" documentation throughout README.md,
       Concierge.pm, and Concierge::Desk::Component.pm: replaced the

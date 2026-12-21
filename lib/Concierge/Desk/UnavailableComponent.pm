@@ -1,7 +1,7 @@
-package Concierge::Desk::UnavailableComponent v0.15.0;
+package Concierge::Desk::UnavailableComponent v0.15.1;
 use v5.36;
 
-our $VERSION = 'v0.15.0';
+our $VERSION = 'v0.15.1';
 
 # ABSTRACT: Stand-in substituted for a failed optional Concierge desk component
 
@@ -80,24 +80,24 @@ Concierge::Desk::UnavailableComponent - Stand-in substituted for a failed option
 
 =head1 VERSION
 
-v0.15.0
+v0.15.1
 
 =head1 SYNOPSIS
 
     my $comp = Concierge::Desk::UnavailableComponent->new(
-        name   => 'organizations',
+        name   => 'some_component',
         reason => $@,
     );
 
     my $result = $comp->add_record('acme', {});
-    # { success => 0, message => "Component 'organizations' unavailable: ..." }
+    # { success => 0, message => "Component 'some_component' unavailable: ..." }
 
     # With lazy revalidation: a later call, at least 30 seconds after the
     # last attempt, re-tries construction before giving up again.
     my $comp2 = Concierge::Desk::UnavailableComponent->new(
-        name             => 'organizations',
+        name             => 'some_component',
         reason           => $@,
-        class            => 'Concierge::Organizations',
+        class            => 'Some::Component',
         payload          => $payload,
         revalidate_after => 30,
     );

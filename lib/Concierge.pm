@@ -1,7 +1,7 @@
-package Concierge v0.15.0;
+package Concierge v0.15.1;
 use v5.36;
 
-our $VERSION = 'v0.15.0';
+our $VERSION = 'v0.15.1';
 
 # ABSTRACT: Extensible service layer that manages the relationship between an application and its users
 
@@ -1244,7 +1244,7 @@ between an application and its users.
 
 =head1 VERSION
 
-v0.15.0
+v0.15.1
 
 =head1 SYNOPSIS
 
@@ -1900,8 +1900,8 @@ the application the way L</Admin Operations> are.
     #     users    => { backend_class => 'Concierge::Users::SQLite',    version => 'v0.9.4'  },
     #   },
     #   added => {
-    #     organizations => {
-    #       class => 'Concierge::Organizations', version => 'v0.1.0',
+    #     some_component => {
+    #       class => 'Some::Component', version => 'v1.0.0',
     #       state => 'available',   # or 'unavailable' / 'deferred'
     #       optional => 1, defer => 0,
     #       # accessor_name/retry_attempts/retry_delay/min_version/revalidate_after
@@ -2056,7 +2056,7 @@ Concierge's role for an added component is to assure its availability --
 loading it reliably and reporting clearly when it can't be loaded -- not
 to intervene in how the component works internally. Beyond the identity
 core, a desk can declare additional components -- Organizations, Assets,
-Catalog, etc. -- via a C<components> block passed to
+Guides, Catalog, etc. -- via a C<components> block passed to
 C<< Concierge::Desk::Setup::build_desk() >>:
 
     my $result = Concierge::Desk::Setup::build_desk({
@@ -2065,11 +2065,11 @@ C<< Concierge::Desk::Setup::build_desk() >>:
         sessions => { backend => 'database' },
         users    => { backend => 'database' },
         components => {
-            organizations => {
-                class    => 'Concierge::Organizations',
+            some_component => {
+                class    => 'Some::Component',
                 optional => 0,
-                dir      => 'organizations',   # optional; resolved like
-                                                # other components' dirs
+                dir      => 'some_component',   # optional; resolved like
+                                                 # other components' dirs
                 # ...any other setup() args for this component...
             },
         },
@@ -2094,7 +2094,7 @@ calls C<< $class->new($payload) >>:
 
 If C<new()> succeeds, the component is attached at
 C<< $concierge->{$name} >>, and a same-named accessor is installed
-automatically (e.g., C<< $concierge->organizations >>) if one doesn't
+automatically (e.g., C<< $concierge->some_component >>) if one doesn't
 already exist.
 
 =item *
@@ -2118,7 +2118,7 @@ returns C<< { success => 0, message => "Component '$name' unavailable: ..." } >>
 Access the component through the concierge object once the desk is open:
 
     my $c = Concierge->open_desk($desk_dir)->{concierge};
-    my $r = $c->organizations->add_record('acme', \%data);
+    my $r = $c->some_component->add_record('acme', \%data);
     unless ($r->{success}) {
         # handles both a genuine failure and an UnavailableComponent
         # substitution identically
@@ -2336,15 +2336,14 @@ users' requests are in flight.
 
 =head2 Future Components
 
-L<Concierge::Organizations> is the first component built on this
-mechanism -- a simple JSON-file-backed records store for multi-tenancy
-(users belonging to organizations), installed and namespaced
-independently of this distribution, exactly like Auth/Sessions/Users.
-The following illustrate other kinds of components the C<Concierge::>
-namespace is suited for. These are not roadmap commitments -- they are
-examples of what the component pattern enables:
+No component has yet been published using this mechanism. The following
+illustrate the kinds of components the C<Concierge::> namespace is
+suited for. These are not roadmap commitments -- they are examples of
+what the component pattern enables:
 
 =over 4
+
+=item * C<Concierge::Organizations> -- organization or tenant records (e.g. multi-tenancy: users belonging to organizations)
 
 =item * C<Concierge::Assets> -- files, images, or other owned resources
 
@@ -2398,8 +2397,6 @@ L<Concierge::Desk::Component> -- contract documentation for additional component
 L<Concierge::Desk::UnavailableComponent> -- stand-in for a failed optional component
 
 L<Concierge::Auth>, L<Concierge::Sessions>, L<Concierge::Users> -- identity core component modules
-
-L<Concierge::Organizations> -- example additional component (multi-tenancy records store)
 
 =head1 AUTHOR
 

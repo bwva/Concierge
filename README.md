@@ -215,8 +215,8 @@ Concierge::Desk::Setup::build_desk({
     sessions => { backend => 'database' },
     users    => { backend => 'database' },
     components => {
-        organizations => {
-            class    => 'Concierge::Organizations',
+        some_component => {
+            class    => 'Some::Component',
             optional => 0,
         },
     },
@@ -225,7 +225,7 @@ Concierge::Desk::Setup::build_desk({
 
 Once the desk is open, Concierge has assured the component's availability:
 it's reached the same way as the identity core -- through its own accessor
-on the concierge object (`$concierge->organizations`). Concierge never
+on the concierge object (`$concierge->some_component`). Concierge never
 inherits from the component or intervenes in how it works; that's for the
 application as it uses it. Optional per-component settings tune how that
 assurance happens -- `accessor_name` to reach it under a different name,
@@ -294,7 +294,7 @@ perldoc Concierge::Users   # user records, field schema, backends
 
 ## Status
 
-Under active development (v0.15.0). API may change before 1.0.
+Under active development (v0.15.1). API may change before 1.0.
 
 ## Author
 

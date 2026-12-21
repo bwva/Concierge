@@ -1,7 +1,7 @@
-package Concierge::Desk::Setup v0.15.0;
+package Concierge::Desk::Setup v0.15.1;
 use v5.36;
 
-our $VERSION = 'v0.15.0';
+our $VERSION = 'v0.15.1';
 
 # ABSTRACT: Setup and configuration for Concierge desk initialization
 
@@ -713,7 +713,7 @@ Concierge::Desk::Setup - One-time desk creation and configuration for Concierge
 
 =head1 VERSION
 
-v0.15.0
+v0.15.1
 
 =head1 SYNOPSIS
 
